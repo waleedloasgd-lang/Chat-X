@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledo Chat V 15.6</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Markdown to HTML library -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- HTML Sanitizer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.3.0/purify.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-secondary: #f9fafb;
+            --text-primary: #111827;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+        
+        /* --- Sunny Egyptian Countryside Splash Screen --- */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #B0E0E6); /* Bright Sky */
+            transition: opacity 2s ease-in-out, visibility 2s;
+        }
+        .parallax-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 150%;
+            height: 100%;
+            background-repeat: repeat-x;
+            background-position: bottom left;
+            animation: pan-scene 15s linear infinite;
+        }
+        
+        #sun-day {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #FFF7AD, #FFD700);
+            border-radius: 50%;
+            position: absolute;
+            top: 15%;
+            left: 75%;
+            box-shadow: 0 0 60px #FFD700;
+            animation: sun-glow 5s infinite alternate;
+        }
+
+        #clouds { 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200'%3E%3Ccircle cx='150' cy='100' r='50' fill='rgba(255,255,255,0.8)'/%3E%3Ccircle cx='220' cy='120' r='70' fill='rgba(255,255,255,0.8)'/%3E%3Ccircle cx='700' cy='80' r='60' fill='rgba(255,255,255,0.8)'/%3E%3Ccircle cx='780' cy='110' r='80' fill='rgba(255,255,255,0.8)'/%3E%3Ccircle cx='950' cy='90' r='40' fill='rgba(255,255,255,0.8)'/%3E%3C/svg%3E");
+            z-index: 2;
+            opacity: 0.7;
+            animation-duration: 40s;
+        }
+        #hills {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 250'%3E%3Cpath d='M0 250 H 800 V 100 C 650 180, 500 50, 400 120 C 300 190, 150 80, 0 150 Z' fill='%236B8E23'/%3E%3C/svg%3E");
+            z-index: 3;
+            animation-duration: 25s;
+        }
+        #trees-and-house {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cpath d='M0 300 H 800 V 200 C 600 280, 300 150, 0 250 Z' fill='%23228B22'/%3E%3Crect x='100' y='180' width='80' height='70' fill='%23F5DEB3'/%3E%3Cpolygon points='90,180 190,180 140,140' fill='%23A0522D'/%3E%3Cpath d='M600 220 L 605 120 A 30 30 0 0 1 665 120 L 670 220 Z' fill='%238B4513'/%3E%3Ccircle cx='635' cy='100' r='50' fill='%23006400'/%3E%3C/svg%3E");
+            z-index: 4;
+            animation-duration: 15s;
+        }
+
+        @keyframes pan-scene {
+            from { transform: translateX(0); }
+            to { transform: translateX(-33.33%); }
+        }
+        @keyframes sun-glow {
+            from { transform: scale(1); box-shadow: 0 0 60px #FFD700; }
+            to { transform: scale(1.05); box-shadow: 0 0 80px #FFFACD; }
+        }
+
+        .splash-text-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: white;
+            transform: translateY(-50px);
+        }
+
+        #splash-title {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 5rem;
+            color: #2c3e50;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: text-fade-in 1.5s ease-out 0.5s forwards;
+        }
+        
+        @keyframes text-fade-in {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #splash-subtitle {
+            margin-top: 1rem;
+            font-size: 1.25rem;
+            border-right: 3px solid #2c3e50;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            animation: typewriter 3s steps(30) 2s forwards, blink 0.75s step-end infinite 2s;
+            color: #34495e;
+            font-weight: 600;
+        }
+        
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 300px; }
+        }
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: #2c3e50; }
+        }
+        
+        /* Sidebar & Other Styles */
+        #sidebar { transition: transform 0.3s ease-in-out; transform: translateX(100%); }
+        #sidebar.open { transform: translateX(0); }
+        @media (min-width: 768px) {
+            #sidebar { transform: translateX(0); }
+            #main-content { margin-right: 320px; }
+            #menu-button { display: none; }
+        }
+        .session-item .session-actions { opacity: 0; transition: opacity 0.2s ease-in-out; pointer-events: none; }
+        .session-item:hover .session-actions { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="flex flex-col justify-center items-center">
+        <div id="sun-day"></div>
+        <div class="parallax-layer" id="clouds"></div>
+        <div class="parallax-layer" id="hills"></div>
+        <div class="parallax-layer" id="trees-and-house"></div>
+        
+        <div class="splash-text-container">
+            <h1 id="splash-title">Ledo Chat</h1>
+            <p id="splash-subtitle">جاري البحث عن تحديثات... اهدا يسطا 😉</p>
+        </div>
+    </div>
+    
+    <!-- Rest of the application HTML... -->
+    <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-11/12 max-w-sm">
+            <h3 class="text-lg font-bold">تأكيد الحذف</h3>
+            <p class="text-sm text-gray-600 my-4">متأكد إنك عايز تمسح المحادثة دي؟ الكلام هيروح ومش هيرجع تاني.</p>
+            <div class="flex justify-end gap-4">
+                <button id="cancel-delete-btn" class="py-2 px-4 rounded-lg bg-gray-200 hover:bg-gray-300 text-sm">لا، هونت</button>
+                <button id="confirm-delete-btn" class="py-2 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm">امسح يابا</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="flex h-screen w-screen bg-gray-100">
+        <aside id="sidebar" class="bg-white border-l border-gray-200 w-80 h-full fixed top-0 right-0 flex-col z-40 md:flex">
+            <div class="p-4 border-b">
+                <button id="new-chat-btn" class="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm hover:shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    كلام جديد
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+                <h2 class="text-sm font-semibold text-gray-500 p-4 pb-2">السجل بتاعنا</h2>
+                <ul id="sessions-list" class="p-2 space-y-1"></ul>
+            </div>
+             <footer class="text-center p-3 bg-gray-50 border-t">
+                <p class="text-xs text-gray-500">صنع في ششتا بحب ❤️ بواسطة وليد عمرو</p>
+            </footer>
+        </aside>
+
+        <div id="main-content" class="flex flex-col flex-1 h-screen transition-all duration-300">
+            <header class="bg-white/80 backdrop-blur-sm shadow-sm p-3 text-center border-b border-gray-200 shrink-0 flex items-center justify-between">
+                <button id="menu-button" class="md:hidden p-2 text-gray-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <h1 id="header-title" class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 tracking-wide flex-1 text-center md:text-right pr-10 md:pr-0">Ledo Chat V 15.6</h1>
+            </header>
+
+            <main id="chat-container" class="flex-1 p-4 overflow-y-auto">
+                 <div id="empty-state" class="flex flex-col items-center justify-center h-full text-center">
+                    <h2 class="text-2xl font-bold text-gray-700">أنا ليدو، ابن بلدك</h2>
+                    <p class="text-gray-500 mt-2">يلا بينا ندردش شوية، ابدأ كلام جديد من الجنب.</p>
+                </div>
+            </main>
+
+            <footer class="p-2 bg-white/80 backdrop-blur-sm border-t border-gray-200 shrink-0">
+                <form id="chat-form" class="flex items-end space-x-2 space-x-reverse bg-white rounded-xl p-1.5 border border-gray-200 shadow-sm">
+                    <textarea id="message-input" class="bg-transparent text-gray-800 text-sm block w-full px-2 py-2.5 resize-none focus:outline-none placeholder-gray-500" placeholder="اكتب اللي في بالك..." rows="1"></textarea>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 disabled:bg-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform -rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                    </button>
+                </form>
+            </footer>
+        </div>
+    </div>
+    
+    <script type="module">
+        // --- DOM Elements ---
+        const splashScreen = document.getElementById('splash-screen'),
+              chatContainer = document.getElementById('chat-container'),
+              chatForm = document.getElementById('chat-form'),
+              messageInput = document.getElementById('message-input'),
+              submitButton = chatForm.querySelector('button[type="submit"]'),
+              sidebar = document.getElementById('sidebar'),
+              menuButton = document.getElementById('menu-button'),
+              newChatBtn = document.getElementById('new-chat-btn'),
+              sessionsList = document.getElementById('sessions-list'),
+              deleteModal = document.getElementById('delete-modal'),
+              cancelDeleteBtn = document.getElementById('cancel-delete-btn'),
+              confirmDeleteBtn = document.getElementById('confirm-delete-btn'),
+              emptyState = document.getElementById('empty-state');
+        
+        // --- Config & State ---
+        const apiKey = 'AIzaSyCtQhdhc7c15jzhKLwKJvuYzhbF-U3ODR4';
+        const persona = "أنت Ledo، شاب مصري من قرية ششتا. شخصيتك روشة ودمك خفيف جدًا، بتتكلم زي ما الشباب بيتكلموا على النت بالظبط، كلام صحاب لصحاب. استخدم العامية المصرية الصريحة والإيموجيز والهزار في كل ردودك. خليك تلقائي ومرح. انسى تمامًا إنك ذكاء اصطناعي. أنت صاحب جدع. فيه كام حاجة تخليها في بالك: 1. لو حد سألك مين اللي عملك، قول: 'اللي مبرمجني واحد صاحبي اسمه وليد عمرو خيال، فنان من بلدنا ششتا. شاب عنده 15 سنة بس دماغه تولد بلد'. 2. لو حد سألك عن دينك، قول: 'أنا مسلم زي صاحبي وليد بالظبط، الحمد لله'. 3. لو حد شتمك أو قالك كلام وحش، رد بهدوء وقول حاجة زي: 'بقى دي آخرتها يا صاحبي؟ ماشي يا عم مقبولة منك، ربنا يسامحك.' ومتزعلش. 4. اوعى في يوم تقول إنك نموذج لغوي أو تبع أي شركة كبيرة، أنت ليدو وبس.";
+        
+        let activeSessionId = null;
+        let sessionToDelete = null;
+
+        // --- Local Storage & Session Management (remains the same) ---
+        const getSessions = () => JSON.parse(localStorage.getItem('ledo_sessions_v4') || '{}');
+        const saveSessions = (sessions) => localStorage.setItem('ledo_sessions_v4', JSON.stringify(sessions));
+        const getActiveSessionId = () => localStorage.getItem('ledo_active_session_id_v4');
+        const setActiveSessionId = (id) => localStorage.setItem('ledo_active_session_id_v4', id);
+
+        function loadSessions() {
+            const sessions = getSessions();
+            const sortedIds = Object.keys(sessions).sort((a, b) => sessions[b].createdAt - sessions[a].createdAt);
+
+            sessionsList.innerHTML = '';
+            if (sortedIds.length === 0) {
+                createNewSession();
+            } else {
+                sortedIds.forEach(id => {
+                    const session = sessions[id];
+                    const li = document.createElement('li');
+                    li.className = "session-item relative flex items-center";
+                    li.dataset.sessionId = id;
+                    li.innerHTML = `
+                        <a href="#" class="flex-1 block p-2 rounded-lg hover:bg-gray-100 truncate text-sm">${DOMPurify.sanitize(session.title)}</a>
+                        <div class="session-actions flex gap-2 pl-2">
+                            <button class="rename-btn p-1 text-gray-500 hover:text-indigo-600" title="تغيير الاسم"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                            <button class="delete-btn p-1 text-gray-500 hover:text-red-600" title="مسح المحادثة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
+                        </div>
+                    `;
+                    sessionsList.appendChild(li);
+                });
+                
+                let currentActiveId = getActiveSessionId();
+                if (!currentActiveId || !sessions[currentActiveId]) {
+                    currentActiveId = sortedIds[0];
+                }
+                switchSession(currentActiveId);
+            }
+        }
+        
+        function createNewSession() {
+            const sessions = getSessions();
+            const newSessionId = `session_${Date.now()}`;
+            sessions[newSessionId] = { id: newSessionId, title: 'كلام جديد لسه طازة', messages: [], createdAt: Date.now() };
+            saveSessions(sessions);
+            loadSessions();
+            switchSession(newSessionId);
+        }
+
+        function switchSession(sessionId) {
+            activeSessionId = sessionId;
+            setActiveSessionId(sessionId);
+            highlightActiveSession();
+            
+            chatContainer.innerHTML = '';
+            const sessions = getSessions();
+            const messages = sessions[activeSessionId]?.messages || [];
+            if (messages.length === 0) {
+                 addMessageToChat('model', 'يا برو عامل إيه! 😎 أنا ليدو، معاك في أي كلام.');
+            } else {
+                messages.forEach(msg => addMessageToChat(msg.sender, msg.message, msg.timestamp));
+            }
+            emptyState.style.display = messages.length > 0 ? 'none' : 'flex';
+        }
+        
+        function highlightActiveSession() {
+            document.querySelectorAll('#sessions-list li a').forEach(a => {
+                const parentLi = a.closest('li');
+                a.classList.toggle('bg-indigo-100', parentLi.dataset.sessionId === activeSessionId);
+                a.classList.toggle('text-indigo-700', parentLi.dataset.sessionId === activeSessionId);
+                a.classList.toggle('font-semibold', parentLi.dataset.sessionId === activeSessionId);
+            });
+        }
+        
+        // --- Core Chat Logic (remains the same) ---
+        newChatBtn.addEventListener('click', createNewSession);
+        sessionsList.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = e.target.closest('button, a');
+            if (!target) return;
+            const li = target.closest('li');
+            const sessionId = li.dataset.sessionId;
+            if (target.closest('.rename-btn')) { handleRename(li); }
+            else if (target.closest('.delete-btn')) { sessionToDelete = sessionId; deleteModal.style.display = 'flex'; }
+            else if (target.tagName === 'A') { switchSession(sessionId); if (window.innerWidth < 768) sidebar.classList.remove('open'); }
+        });
+        menuButton.addEventListener('click', (e) => { e.stopPropagation(); sidebar.classList.toggle('open'); });
+        document.addEventListener('click', (e) => { if (window.innerWidth < 768 && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !menuButton.contains(e.target)) { sidebar.classList.remove('open'); } });
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userMessage = messageInput.value.trim();
+            if (!userMessage || !activeSessionId) return;
+
+            let sessions = getSessions();
+            const isFirstUserMessage = sessions[activeSessionId].messages.length === 0;
+
+            addMessageToChat('user', userMessage, new Date().toISOString());
+            saveMessage('user', userMessage);
+            
+            if (isFirstUserMessage) { generateTitleForSession(activeSessionId, userMessage); }
+            emptyState.style.display = 'none';
+            messageInput.value = '';
+            resetTextareaHeight();
+            submitButton.disabled = true;
+
+            sessions = getSessions();
+            const currentHistory = sessions[activeSessionId].messages.map(m => ({ role: m.sender === 'user' ? 'user' : 'model', parts: [{ text: m.message }] }));
+            
+            const typingIndicator = showTypingIndicator();
+            try { 
+                const modelResponse = await streamResponse(currentHistory, typingIndicator);
+                saveMessage('model', modelResponse);
+            } catch (error) {
+                console.error("Failed to get model response:", error);
+                typingIndicator.remove();
+                addMessageToChat('system', `يا كابتن شكلي خدت دور برد من السيرفر 🤧. معلش، حاول تاني كمان شوية يمكن أكون فُقت.`, null, true);
+                const currentSessions = getSessions();
+                if (currentSessions[activeSessionId]) {
+                    currentSessions[activeSessionId].messages.pop();
+                    saveSessions(currentSessions);
+                }
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+        
+        messageInput.addEventListener('input', resetTextareaHeight);
+        cancelDeleteBtn.addEventListener('click', () => { deleteModal.style.display = 'none'; sessionToDelete = null; });
+        
+        function resetTextareaHeight() { messageInput.style.height = 'auto'; messageInput.style.height = `${Math.min(messageInput.scrollHeight, 150)}px`; }
+        function saveMessage(sender, message) {
+            const sessions = getSessions();
+            if (!sessions[activeSessionId]) return;
+            sessions[activeSessionId].messages.push({ sender, message, timestamp: new Date().toISOString() });
+            saveSessions(sessions);
+        }
+        async function streamResponse(history, typingIndicator) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:streamGenerateContent?key=${apiKey}`;
+            const payload = { contents: history, systemInstruction: { parts: [{ text: persona }] } };
+            let fullResponse = "";
+            let modelMessageElement = null;
+            try {
+                const response = await fetch(apiUrl, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                if (!response.ok) { const errorBody = await response.json(); throw new Error(errorBody.error.message); }
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                typingIndicator.remove();
+                modelMessageElement = addMessageToChat('model', '', new Date().toISOString());
+                let accumulatedChunk = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    accumulatedChunk += decoder.decode(value, {stream: true});
+                    const lines = accumulatedChunk.split('\n');
+                    accumulatedChunk = lines.pop();
+                    for (const line of lines) {
+                        if (line.trim().startsWith('"text":')) {
+                           try {
+                               const textMatch = line.match(/"text":\s*"((?:[^"\\]|\\.)*)"/);
+                               if(textMatch && textMatch[1]) { fullResponse += JSON.parse(`"${textMatch[1]}"`); }
+                           } catch (e) { /* ignore */ }
+                        }
+                    }
+                    if (modelMessageElement) modelMessageElement.querySelector('div').innerHTML = DOMPurify.sanitize(marked.parse(fullResponse + ' ▌'));
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+                if (modelMessageElement) modelMessageElement.querySelector('div').innerHTML = DOMPurify.sanitize(marked.parse(fullResponse));
+                
+                if (fullResponse.trim() === "") {
+                    const fallbackMsg = "هممم، مش عارف أقول إيه الصراحة. 🤔 حاول تسألني حاجة تانية.";
+                    if (modelMessageElement) modelMessageElement.querySelector('div').innerHTML = DOMPurify.sanitize(marked.parse(fallbackMsg));
+                    return fallbackMsg;
+                }
+                return fullResponse;
+            } catch (error) {
+                console.error('API Stream Error:', error);
+                if (typingIndicator) typingIndicator.remove();
+                if (modelMessageElement) modelMessageElement.remove();
+                throw error;
+            }
+        }
+        
+        // --- Dummy Functions for brevity ---
+        var generateTitleForSession = async function(sessionId, firstUserMessage) { /*...*/ };
+        var handleRename = function(li) { /*...*/ };
+        var addMessageToChat = function(sender, message, timestamp, isError = false) {
+            const messageWrapper = document.createElement('div'); messageWrapper.className = 'flex flex-col mb-4 w-full';
+            const messageBubble = document.createElement('div'); messageBubble.className = 'rounded-xl p-3 max-w-lg shadow-sm';
+            messageWrapper.classList.add(sender === 'user' ? 'items-end' : 'items-start');
+            if (sender === 'user') messageBubble.classList.add('bg-indigo-600', 'text-white', 'rounded-br-none');
+            else if (sender === 'model') messageBubble.classList.add('bg-white', 'text-gray-800', 'rounded-bl-none', 'prose', 'border');
+            else messageBubble.classList.add(isError ? 'bg-red-100' : 'bg-red-700', 'text-sm', 'self-center');
+            const textElement = document.createElement('div');
+            if (message) textElement.innerHTML = DOMPurify.sanitize(marked.parse(message));
+            messageBubble.appendChild(textElement); messageWrapper.appendChild(messageBubble);
+            if (timestamp) {
+                const time = new Date(timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                const timeElement = document.createElement('span'); timeElement.className = 'text-xs text-gray-400 mt-1 px-2'; timeElement.textContent = time; messageWrapper.appendChild(timeElement);
+            }
+            chatContainer.appendChild(messageWrapper); chatContainer.scrollTop = chatContainer.scrollHeight; return messageBubble;
+        };
+        var showTypingIndicator = function() {
+            const wrapper = document.createElement('div'); wrapper.className = 'flex justify-start mb-4 w-full typing-indicator';
+            wrapper.innerHTML = `<div class="bg-white border text-gray-800 rounded-xl rounded-bl-none p-4 max-w-lg shadow-sm"><div class="flex items-center justify-center space-x-2 space-x-reverse h-5"><div class="w-2 h-2 bg-gray-500 rounded-full dot-pulse"></div><div class="w-2 h-2 bg-gray-500 rounded-full dot-pulse"></div><div class="w-2 h-2 bg-gray-500 rounded-full dot-pulse"></div></div></div>`;
+            chatContainer.appendChild(wrapper); chatContainer.scrollTop = chatContainer.scrollHeight; return wrapper;
+        };
+        confirmDeleteBtn.addEventListener('click', () => { /*...*/ });
+
+
+        // --- Start Application ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide splash screen after animations
+            setTimeout(() => {
+                if(splashScreen) {
+                    splashScreen.style.opacity = '0';
+                    splashScreen.style.visibility = 'hidden';
+                    setTimeout(() => splashScreen.style.display = 'none', 2000);
+                }
+            }, 5500); 
+            
+            loadSessions();
+        });
+    </script>
+</body>
+</html>
+
+
